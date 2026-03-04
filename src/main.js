@@ -1,21 +1,36 @@
 // ─────────────────────────────────────────────────────────────
-//  NASA-Grade Interactive 3D Mars Visualization — ULTRA
+//  NASA-Grade Interactive 3D Saturn Visualization — ULTRA
 //  Three.js r0.161 · ES Modules · PBR + Custom Shaders
-//  Dust Storms · Phobos · Deimos · Thin Atmosphere · Terrain
+//  Gas Bands · Rings · Titan · Atmosphere · Starfield
 // ─────────────────────────────────────────────────────────────
 
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 // ── Constants ──────────────────────────────────────────────
-const MARS_RADIUS = 3.4;
-const MARS_TILT = THREE.MathUtils.degToRad(25.19);
-const PHOBOS_RADIUS = 0.12;
-const PHOBOS_ORBIT_RADIUS = 5.5;
-const PHOBOS_ORBIT_SPEED = 0.3;
-const DEIMOS_RADIUS = 0.08;
-const DEIMOS_ORBIT_RADIUS = 9.0;
-const DEIMOS_ORBIT_SPEED = 0.1;
+const SATURN_RADIUS = 9;
+const SATURN_TILT = THREE.MathUtils.degToRad(26.7);
+
+// Ring system
+const RING_INNER = 11;
+const RING_OUTER = 18;
+
+// Moons
+const TITAN_RADIUS = 0.8;
+const TITAN_ORBIT_RADIUS = 22;
+const TITAN_ORBIT_SPEED = 0.08;
+
+const RHEA_RADIUS = 0.3;
+const RHEA_ORBIT_RADIUS = 16;
+const RHEA_ORBIT_SPEED = 0.15;
+
+const ENCELADUS_RADIUS = 0.2;
+const ENCELADUS_ORBIT_RADIUS = 13.5;
+const ENCELADUS_ORBIT_SPEED = 0.22;
+
+const DIONE_RADIUS = 0.25;
+const DIONE_ORBIT_RADIUS = 14.8;
+const DIONE_ORBIT_SPEED = 0.18;
 
 // ── Renderer ───────────────────────────────────────────────
 const container = document.getElementById("app");
@@ -24,7 +39,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
+renderer.toneMappingExposure = 1.15;
 renderer.physicallyCorrectLights = true;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -32,8 +47,8 @@ container.appendChild(renderer.domElement);
 
 // ── Scene ──────────────────────────────────────────────────
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x020100);
-scene.fog = new THREE.FogExp2(0x030201, 0.0012);
+scene.background = new THREE.Color(0x010104);
+scene.fog = new THREE.FogExp2(0x020104, 0.0008);
 
 // ── Camera ─────────────────────────────────────────────────
 const camera = new THREE.PerspectiveCamera(
@@ -42,14 +57,14 @@ const camera = new THREE.PerspectiveCamera(
   0.1,
   1000
 );
-camera.position.set(0, 5, 16);
+camera.position.set(0, 12, 40);
 
 // ── Controls ───────────────────────────────────────────────
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.04;
-controls.minDistance = 6;
-controls.maxDistance = 50;
+controls.minDistance = 15;
+controls.maxDistance = 80;
 controls.enablePan = false;
 controls.rotateSpeed = 0.5;
 controls.autoRotate = false;
@@ -65,53 +80,54 @@ function loadTex(path, encoding) {
   return tex;
 }
 
-// ── Mars Group (tilted) ────────────────────────────────────
-const marsGroup = new THREE.Group();
-marsGroup.rotation.z = MARS_TILT;
-scene.add(marsGroup);
+// ── Saturn Group (tilted) ──────────────────────────────────
+const saturnGroup = new THREE.Group();
+saturnGroup.rotation.z = SATURN_TILT;
+scene.add(saturnGroup);
 
 // ── Global State ───────────────────────────────────────────
 const state = {
-  showPhobos: true,
-  showDeimos: true,
-  showDustStorms: true,
+  showTitan: true,
+  showRings: true,
+  showClouds: true,
+  showSmallMoons: true,
   rotationSpeed: 1.0,
 };
 
 // ═════════════════════════════════════════════════════════
-//  1. MARS SURFACE — Rocky PBR + Procedural Dust Storms
+//  1. SATURN SURFACE — Gas Giant PBR + Flowing Band Shader
 // ═════════════════════════════════════════════════════════
-function createMars() {
-  const geometry = new THREE.SphereGeometry(MARS_RADIUS, 128, 128);
+function createSaturn() {
+  const geometry = new THREE.SphereGeometry(SATURN_RADIUS, 128, 128);
 
-  const albedoMap = loadTex("textures/mars_surface.png", "srgb");
+  const albedoMap = loadTex("textures/saturn_surface.png", "srgb");
   albedoMap.wrapS = THREE.RepeatWrapping;
   albedoMap.wrapT = THREE.ClampToEdgeWrapping;
 
   const material = new THREE.MeshPhysicalMaterial({
     map: albedoMap,
-    roughness: 0.95,
+    roughness: 0.85,
     metalness: 0.0,
-    emissive: new THREE.Color(0x1a0800),
-    emissiveIntensity: 0.12,
-    clearcoat: 0.0,
-    clearcoatRoughness: 1.0,
+    emissive: new THREE.Color(0x1a1000),
+    emissiveIntensity: 0.08,
+    clearcoat: 0.02,
+    clearcoatRoughness: 0.9,
   });
 
   const mesh = new THREE.Mesh(geometry, material);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
 
-  // ── Procedural dust storm shader ──────────────────────────
+  // ── Gas band atmosphere shader ──────────────────────────────
   material.onBeforeCompile = (shader) => {
     shader.uniforms.time = { value: 0 };
-    shader.uniforms.dustIntensity = { value: 1.0 };
+    shader.uniforms.cloudIntensity = { value: 1.0 };
 
-    // Inject simplex noise + time + dust intensity
+    // Inject simplex noise + time + cloud uniforms
     shader.fragmentShader =
       `
       uniform float time;
-      uniform float dustIntensity;
+      uniform float cloudIntensity;
 
       // Simplex-like hash noise
       vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
@@ -143,7 +159,7 @@ function createMars() {
       }
       ` + shader.fragmentShader;
 
-    // Replace map sampling with dust storm overlays
+    // Replace map sampling with gas-band atmospheric flow
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <map_fragment>",
       `
@@ -155,56 +171,46 @@ function createMars() {
                      smoothstep(1.0, 0.98, distortedUv.x);
         float seamMask = min(seam, 1.0);
 
-        // --- Subtle surface texture drift (much slower than gas giants) ---
-        distortedUv.x += sin(distortedUv.y * 6.0 + time * 0.02) * 0.0003 * seamMask;
+        // --- Horizontal jet streams (latitude-dependent east-west flow) ---
+        float bandPattern = sin(distortedUv.y * 40.0);
+        float bandFlow = bandPattern * 0.002 * sin(time * 0.3) * cloudIntensity;
+        distortedUv.x += bandFlow * seamMask;
+
+        // --- Slow differential rotation (equator faster than poles) ---
+        float latFactor = 1.0 - abs(distortedUv.y - 0.5) * 2.0;
+        distortedUv.x += latFactor * 0.0008 * time * cloudIntensity * seamMask;
+
+        // --- Gentle turbulence ---
+        float turb1 = snoise(vec2(distortedUv.x * 6.0 + time * 0.015, distortedUv.y * 30.0)) * 0.001;
+        float turb2 = snoise(vec2(distortedUv.x * 12.0 + time * 0.008, distortedUv.y * 50.0)) * 0.0005;
+        distortedUv.x += (turb1 + turb2) * cloudIntensity * seamMask;
 
         // Wrap UV
         distortedUv.x = fract(distortedUv.x);
 
         vec4 sampledDiffuseColor = texture2D(map, distortedUv);
 
-        // --- Procedural dust storm systems ---
-        // Global dust storm — slow oscillating coverage
-        float globalStormPhase = sin(time * 0.03) * 0.5 + 0.5;
-        float globalDust = snoise(vec2(distortedUv.x * 3.0 + time * 0.01, distortedUv.y * 2.0)) * 0.5 + 0.5;
-        globalDust *= globalStormPhase * 0.12 * dustIntensity;
+        // --- Procedural atmospheric band enhancement ---
+        // Main horizontal bands
+        float bands = sin(distortedUv.y * 40.0) * 0.5 + 0.5;
+        float fineBands = sin(distortedUv.y * 120.0) * 0.5 + 0.5;
 
-        // Regional dust storm 1 — moving dust cloud
-        vec2 storm1Center = vec2(
-          fract(0.3 + time * 0.005),
-          0.4 + sin(time * 0.02) * 0.05
-        );
-        float storm1Dist = length(distortedUv - storm1Center);
-        float storm1Mask = smoothstep(0.15, 0.0, storm1Dist);
-        float storm1Noise = snoise(vec2(distortedUv.x * 8.0 + time * 0.04, distortedUv.y * 8.0 + time * 0.02));
-        float storm1 = storm1Noise * storm1Mask * 0.2 * dustIntensity;
+        // Saturn band colors — pale yellow, beige, cream
+        vec3 lightBand = vec3(0.95, 0.88, 0.65);   // Pale gold
+        vec3 darkBand = vec3(0.75, 0.62, 0.42);     // Warm brown
+        vec3 bandColor = mix(darkBand, lightBand, bands * 0.6 + fineBands * 0.15);
 
-        // Regional dust storm 2 — smaller, faster
-        vec2 storm2Center = vec2(
-          fract(0.7 + time * 0.008),
-          0.6 + cos(time * 0.03) * 0.03
-        );
-        float storm2Dist = length(distortedUv - storm2Center);
-        float storm2Mask = smoothstep(0.08, 0.0, storm2Dist);
-        float storm2Noise = snoise(vec2(distortedUv.x * 12.0 + time * 0.06, distortedUv.y * 12.0));
-        float storm2 = storm2Noise * storm2Mask * 0.15 * dustIntensity;
+        // Blend procedural bands with texture (subtle overlay)
+        float bandBlend = 0.15 * cloudIntensity;
+        sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, bandColor, bandBlend);
 
-        // Fine dust turbulence overlay — gritty texture
-        float fineDust = snoise(vec2(distortedUv.x * 20.0 + time * 0.03, distortedUv.y * 20.0 + time * 0.01)) * 0.015;
-        fineDust += snoise(vec2(distortedUv.x * 40.0 + time * 0.05, distortedUv.y * 40.0)) * 0.008;
-        fineDust *= dustIntensity;
+        // --- Subtle atmospheric turbulence shimmer ---
+        float shimmer = snoise(vec2(distortedUv.x * 8.0 + time * 0.02,
+                                     distortedUv.y * 25.0 + time * 0.005)) * 0.02;
+        sampledDiffuseColor.rgb += shimmer * cloudIntensity * vec3(0.9, 0.8, 0.5);
 
-        // Dust color — warm sandy orange overlay
-        vec3 dustColor = vec3(0.85, 0.45, 0.18);
-
-        // Blend dust storms into surface
-        float totalDust = globalDust + max(storm1, 0.0) + max(storm2, 0.0);
-        sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, dustColor, totalDust * 0.5);
-        sampledDiffuseColor.rgb += fineDust * dustColor;
-
-        // Slight warm tint shift during heavy storms
-        float stormTint = globalStormPhase * 0.03 * dustIntensity;
-        sampledDiffuseColor.rgb += vec3(stormTint, stormTint * 0.3, 0.0);
+        // --- Warm tone shift ---
+        sampledDiffuseColor.rgb += vec3(0.01, 0.005, -0.005) * cloudIntensity;
 
         // Safety clamp
         sampledDiffuseColor.rgb = clamp(sampledDiffuseColor.rgb, vec3(0.05), vec3(1.0));
@@ -224,11 +230,52 @@ function createMars() {
 }
 
 // ═════════════════════════════════════════════════════════
-//  2. ATMOSPHERE — Very thin, subtle Mars atmosphere
+//  2. SATURN RINGS — Semi-transparent multi-band system
+// ═════════════════════════════════════════════════════════
+function createRings() {
+  const geometry = new THREE.RingGeometry(RING_INNER, RING_OUTER, 256, 8);
+
+  // Fix UVs so texture maps radially from inner to outer edge
+  const pos = geometry.attributes.position;
+  const uv = geometry.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const dist = Math.sqrt(x * x + y * y);
+    const t = (dist - RING_INNER) / (RING_OUTER - RING_INNER);
+    const angle = Math.atan2(y, x);
+    uv.setXY(i, t, angle / (Math.PI * 2) + 0.5);
+  }
+
+  const ringTexture = loadTex("textures/saturn_rings.png", "srgb");
+  ringTexture.wrapS = THREE.ClampToEdgeWrapping;
+  ringTexture.wrapT = THREE.RepeatWrapping;
+
+  const material = new THREE.MeshPhysicalMaterial({
+    map: ringTexture,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.85,
+    roughness: 0.7,
+    metalness: 0.05,
+    depthWrite: false,
+    emissive: new THREE.Color(0x0a0800),
+    emissiveIntensity: 0.05,
+  });
+
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.rotation.x = -Math.PI / 2; // Flat ring plane
+  mesh.receiveShadow = true;
+
+  return mesh;
+}
+
+// ═════════════════════════════════════════════════════════
+//  3. ATMOSPHERE — Thick warm golden glow
 // ═════════════════════════════════════════════════════════
 function createAtmosphere() {
-  // --- Inner glow (extremely subtle limb haze) ---
-  const innerGeo = new THREE.SphereGeometry(MARS_RADIUS + 0.08, 128, 128);
+  // --- Inner glow (strong limb haze) ---
+  const innerGeo = new THREE.SphereGeometry(SATURN_RADIUS + 0.15, 128, 128);
   const innerMat = new THREE.ShaderMaterial({
     vertexShader: `
       varying vec3 vNormal;
@@ -246,11 +293,11 @@ function createAtmosphere() {
 
       void main() {
         float fresnel = 1.0 - dot(vNormal, vViewDir);
-        // Very tight falloff — barely visible
-        float glow = pow(fresnel, 6.0);
+        // Stronger glow than Mars — thick atmosphere
+        float glow = pow(fresnel, 4.0);
 
-        vec3 atmColor = vec3(0.8, 0.3, 0.1);
-        float alpha = glow * 0.06;
+        vec3 atmColor = vec3(1.0, 0.9, 0.6);
+        float alpha = glow * 0.18;
         gl_FragColor = vec4(atmColor, alpha);
       }
     `,
@@ -262,8 +309,8 @@ function createAtmosphere() {
 
   const innerMesh = new THREE.Mesh(innerGeo, innerMat);
 
-  // --- Outer haze (barely perceptible edge glow) ---
-  const outerGeo = new THREE.SphereGeometry(MARS_RADIUS + 0.3, 64, 64);
+  // --- Outer haze (visible golden edge glow) ---
+  const outerGeo = new THREE.SphereGeometry(SATURN_RADIUS + 0.6, 64, 64);
   const outerMat = new THREE.ShaderMaterial({
     vertexShader: `
       varying vec3 vNormal;
@@ -280,9 +327,9 @@ function createAtmosphere() {
       varying vec3 vViewDir;
       void main() {
         float fresnel = 1.0 - dot(vNormal, vViewDir);
-        float haze = pow(fresnel, 8.0);
-        vec3 hazeColor = vec3(0.9, 0.4, 0.15);
-        gl_FragColor = vec4(hazeColor, haze * 0.08);
+        float haze = pow(fresnel, 5.0);
+        vec3 hazeColor = vec3(1.0, 0.85, 0.5);
+        gl_FragColor = vec4(hazeColor, haze * 0.12);
       }
     `,
     blending: THREE.AdditiveBlending,
@@ -299,69 +346,119 @@ function createAtmosphere() {
 }
 
 // ═════════════════════════════════════════════════════════
-//  3. PHOBOS — Close, fast-orbiting irregular moon
+//  4. TITAN — Large orange moon
 // ═════════════════════════════════════════════════════════
-function createMoon(radius, orbitRadius, colorBase) {
+function createTitan() {
   const group = new THREE.Group();
 
-  // Irregular shape via icosahedron with vertex jitter
-  const geometry = new THREE.IcosahedronGeometry(radius, 2);
-  const posAttr = geometry.attributes.position;
-  for (let i = 0; i < posAttr.count; i++) {
-    const x = posAttr.getX(i);
-    const y = posAttr.getY(i);
-    const z = posAttr.getZ(i);
-    const len = Math.sqrt(x * x + y * y + z * z);
-    const jitter = 1.0 + (Math.random() - 0.5) * 0.35;
-    posAttr.setXYZ(i, x * jitter, y * jitter, z * jitter);
-  }
-  geometry.computeVertexNormals();
+  const geometry = new THREE.SphereGeometry(TITAN_RADIUS, 64, 64);
 
-  // Procedural cratered texture (canvas)
+  // Procedural Titan texture — hazy orange
   const canvas = document.createElement("canvas");
   canvas.width = 256;
   canvas.height = 256;
   const ctx = canvas.getContext("2d");
 
-  // Base dark gray
-  ctx.fillStyle = `rgb(${colorBase[0]}, ${colorBase[1]}, ${colorBase[2]})`;
+  // Base orange-brown
+  const grad = ctx.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, "rgb(180, 120, 60)");
+  grad.addColorStop(0.3, "rgb(200, 140, 70)");
+  grad.addColorStop(0.5, "rgb(190, 130, 65)");
+  grad.addColorStop(0.7, "rgb(170, 110, 55)");
+  grad.addColorStop(1, "rgb(160, 100, 50)");
+  ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 256, 256);
 
-  // Add craters
-  for (let i = 0; i < 60; i++) {
+  // Hazy cloud patterns
+  for (let i = 0; i < 40; i++) {
     const cx = Math.random() * 256;
     const cy = Math.random() * 256;
-    const cr = 2 + Math.random() * 12;
-    const brightness = Math.floor(colorBase[0] * (0.6 + Math.random() * 0.3));
-    ctx.beginPath();
-    ctx.arc(cx, cy, cr, 0, Math.PI * 2);
-    ctx.fillStyle = `rgb(${brightness}, ${brightness - 5}, ${brightness - 10})`;
-    ctx.fill();
-    // Crater rim highlight
-    ctx.beginPath();
-    ctx.arc(cx - cr * 0.2, cy - cr * 0.2, cr * 0.8, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(${brightness + 20}, ${brightness + 15}, ${brightness + 10}, 0.3)`;
-    ctx.fill();
+    const r = 10 + Math.random() * 30;
+    const alpha = 0.1 + Math.random() * 0.15;
+    const rGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    rGrad.addColorStop(0, `rgba(220, 160, 80, ${alpha})`);
+    rGrad.addColorStop(1, "rgba(220, 160, 80, 0)");
+    ctx.fillStyle = rGrad;
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
   }
 
-  // Noise texture overlay
-  for (let px = 0; px < 256; px++) {
-    for (let py = 0; py < 256; py++) {
-      if (Math.random() > 0.7) {
-        const v = Math.floor(Math.random() * 30);
-        ctx.fillStyle = `rgba(${v}, ${v}, ${v}, 0.15)`;
-        ctx.fillRect(px, py, 1, 1);
-      }
-    }
+  // Subtle horizontal banding (Titan's atmosphere)
+  for (let y = 0; y < 256; y += 4) {
+    ctx.fillStyle = `rgba(200, 140, 70, ${0.02 + Math.random() * 0.05})`;
+    ctx.fillRect(0, y, 256, 2);
   }
 
-  const moonTexture = new THREE.CanvasTexture(canvas);
+  const titanTexture = new THREE.CanvasTexture(canvas);
 
   const material = new THREE.MeshPhysicalMaterial({
-    map: moonTexture,
-    roughness: 0.95,
+    map: titanTexture,
+    roughness: 0.9,
     metalness: 0.0,
-    emissive: new THREE.Color(0x0a0604),
+    emissive: new THREE.Color(0x1a0c00),
+    emissiveIntensity: 0.08,
+  });
+
+  const moonMesh = new THREE.Mesh(geometry, material);
+  moonMesh.castShadow = true;
+  group.add(moonMesh);
+
+  // Titan atmosphere glow
+  const atmosGeo = new THREE.SphereGeometry(TITAN_RADIUS + 0.08, 32, 32);
+  const atmosMat = new THREE.ShaderMaterial({
+    vertexShader: `
+      varying vec3 vNormal;
+      varying vec3 vViewDir;
+      void main() {
+        vNormal = normalize(normalMatrix * normal);
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vViewDir = normalize(-mvPos.xyz);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vNormal;
+      varying vec3 vViewDir;
+      void main() {
+        float fresnel = 1.0 - dot(vNormal, vViewDir);
+        float glow = pow(fresnel, 4.0);
+        vec3 color = vec3(1.0, 0.7, 0.3);
+        gl_FragColor = vec4(color, glow * 0.15);
+      }
+    `,
+    blending: THREE.AdditiveBlending,
+    side: THREE.BackSide,
+    transparent: true,
+    depthWrite: false,
+  });
+  const atmosMesh = new THREE.Mesh(atmosGeo, atmosMat);
+  group.add(atmosMesh);
+
+  return group;
+}
+
+// ═════════════════════════════════════════════════════════
+//  5. SMALL MOONS — Rhea, Enceladus, Dione
+// ═════════════════════════════════════════════════════════
+function createSmallMoon(radius, colorBase) {
+  const group = new THREE.Group();
+  const geometry = new THREE.SphereGeometry(radius, 32, 32);
+
+  // Subtle vertex displacement
+  const posAttr = geometry.attributes.position;
+  for (let i = 0; i < posAttr.count; i++) {
+    const x = posAttr.getX(i);
+    const y = posAttr.getY(i);
+    const z = posAttr.getZ(i);
+    const jitter = 1.0 + (Math.random() - 0.5) * 0.08;
+    posAttr.setXYZ(i, x * jitter, y * jitter, z * jitter);
+  }
+  geometry.computeVertexNormals();
+
+  const material = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(...colorBase.map((c) => c / 255)),
+    roughness: 0.92,
+    metalness: 0.0,
+    emissive: new THREE.Color(0x050505),
     emissiveIntensity: 0.1,
   });
 
@@ -369,26 +466,28 @@ function createMoon(radius, orbitRadius, colorBase) {
   moonMesh.castShadow = true;
   group.add(moonMesh);
 
-  // Orbit path indicator
+  return group;
+}
+
+function createOrbitLine(orbitRadius, color) {
   const orbitCurve = new THREE.EllipseCurve(
     0, 0, orbitRadius, orbitRadius * 0.98, 0, Math.PI * 2, false, 0
   );
   const orbitPoints = orbitCurve.getPoints(128);
   const orbitGeo = new THREE.BufferGeometry().setFromPoints(orbitPoints);
   const orbitMat = new THREE.LineBasicMaterial({
-    color: 0x662211,
+    color,
     transparent: true,
-    opacity: 0.12,
+    opacity: 0.08,
     depthWrite: false,
   });
   const orbitLine = new THREE.Line(orbitGeo, orbitMat);
   orbitLine.rotation.x = -Math.PI / 2;
-
-  return { moonGroup: group, orbitLine };
+  return orbitLine;
 }
 
 // ═════════════════════════════════════════════════════════
-//  4. STARFIELD — Multi-layer parallax + twinkling
+//  6. STARFIELD — Multi-layer parallax + twinkling
 // ═════════════════════════════════════════════════════════
 function createStarfield() {
   const layers = [];
@@ -413,7 +512,6 @@ function createStarfield() {
 
       sizes[i] = cfg.size * (0.5 + Math.random());
 
-      // Color temperature variation
       const temp = Math.random();
       if (temp < 0.1) {
         colors[i * 3] = 0.7; colors[i * 3 + 1] = 0.85; colors[i * 3 + 2] = 1.0;
@@ -431,7 +529,6 @@ function createStarfield() {
     geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
     geometry.setAttribute("size", new THREE.BufferAttribute(sizes, 1));
 
-    // Twinkling shader
     const material = new THREE.ShaderMaterial({
       uniforms: {
         time: { value: 0 },
@@ -486,7 +583,7 @@ function createStarfield() {
 }
 
 // ═════════════════════════════════════════════════════════
-//  5. SPACE DUST — Warm-tinted cosmic dust
+//  7. SPACE DUST — Warm cosmic dust
 // ═════════════════════════════════════════════════════════
 function createNebulaDust() {
   const count = 800;
@@ -494,10 +591,10 @@ function createNebulaDust() {
   const colors = new Float32Array(count * 3);
 
   const palette = [
-    [0.35, 0.15, 0.08],  // Deep rust
-    [0.25, 0.12, 0.05],  // Brown
-    [0.4, 0.18, 0.06],   // Warm amber
-    [0.2, 0.1, 0.15],    // Dark mauve
+    [0.25, 0.2, 0.1],   // Warm amber
+    [0.2, 0.15, 0.08],  // Deep gold
+    [0.15, 0.12, 0.18], // Subtle purple
+    [0.22, 0.18, 0.1],  // Dusty gold
   ];
 
   for (let i = 0; i < count; i++) {
@@ -532,38 +629,38 @@ function createNebulaDust() {
 }
 
 // ═════════════════════════════════════════════════════════
-//  6. LIGHTING — Warm harsh Mars sunlight
+//  8. LIGHTING — Warm golden Saturn sunlight
 // ═════════════════════════════════════════════════════════
 function createLighting() {
-  // Warm orange sunlight — Mars is closer to the sun than outer planets
-  const sunLight = new THREE.DirectionalLight(0xffe0c0, 2.5);
-  sunLight.position.set(25, 5, 20);
+  // Warm golden sunlight — Saturn at ~10 AU
+  const sunLight = new THREE.DirectionalLight(0xfff2d0, 2.2);
+  sunLight.position.set(30, 8, 25);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(2048, 2048);
   sunLight.shadow.camera.near = 0.5;
-  sunLight.shadow.camera.far = 60;
-  sunLight.shadow.camera.left = -10;
-  sunLight.shadow.camera.right = 10;
-  sunLight.shadow.camera.top = 10;
-  sunLight.shadow.camera.bottom = -10;
+  sunLight.shadow.camera.far = 80;
+  sunLight.shadow.camera.left = -20;
+  sunLight.shadow.camera.right = 20;
+  sunLight.shadow.camera.top = 20;
+  sunLight.shadow.camera.bottom = -20;
   sunLight.shadow.bias = -0.0005;
 
-  // Very dim warm ambient — harsh contrast
-  const ambientLight = new THREE.AmbientLight(0x553320, 0.08);
+  // Soft warm ambient
+  const ambientLight = new THREE.AmbientLight(0x443820, 0.12);
 
-  // Deep rust rim light
-  const rimLight = new THREE.DirectionalLight(0x882200, 0.25);
-  rimLight.position.set(-15, 5, -15);
+  // Subtle golden rim
+  const rimLight = new THREE.DirectionalLight(0xccaa44, 0.2);
+  rimLight.position.set(-20, 5, -20);
 
-  // Subtle warm fill from below
-  const fillLight = new THREE.DirectionalLight(0x221100, 0.1);
-  fillLight.position.set(0, -10, 5);
+  // Soft warm fill
+  const fillLight = new THREE.DirectionalLight(0x332200, 0.1);
+  fillLight.position.set(0, -12, 8);
 
   return { sunLight, ambientLight, rimLight, fillLight };
 }
 
 // ═════════════════════════════════════════════════════════
-//  7. SUN LENS FLARE (warm sprite)
+//  9. SUN LENS FLARE (warm golden sprite)
 // ═════════════════════════════════════════════════════════
 function createSunSprite() {
   const canvas = document.createElement("canvas");
@@ -572,9 +669,9 @@ function createSunSprite() {
   const ctx = canvas.getContext("2d");
   const grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
   grad.addColorStop(0, "rgba(255,255,230,1)");
-  grad.addColorStop(0.1, "rgba(255,240,200,0.8)");
-  grad.addColorStop(0.3, "rgba(255,180,80,0.3)");
-  grad.addColorStop(1, "rgba(255,120,30,0)");
+  grad.addColorStop(0.1, "rgba(255,245,200,0.8)");
+  grad.addColorStop(0.3, "rgba(255,210,100,0.3)");
+  grad.addColorStop(1, "rgba(255,180,50,0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 128, 128);
 
@@ -583,11 +680,11 @@ function createSunSprite() {
     map: tex,
     blending: THREE.AdditiveBlending,
     transparent: true,
-    opacity: 0.7,
+    opacity: 0.6,
     depthWrite: false,
   });
   const sprite = new THREE.Sprite(mat);
-  sprite.position.set(25, 5, 20);
+  sprite.position.set(30, 8, 25);
   sprite.scale.set(4, 4, 1);
   return sprite;
 }
@@ -596,31 +693,49 @@ function createSunSprite() {
 //  ASSEMBLE SCENE
 // ═════════════════════════════════════════════════════════
 
-// Mars surface
-const mars = createMars();
-marsGroup.add(mars);
+// Saturn surface
+const saturn = createSaturn();
+saturnGroup.add(saturn);
+
+// Ring system
+const rings = createRings();
+saturnGroup.add(rings);
 
 // Atmosphere glow
 const atmosphere = createAtmosphere();
-marsGroup.add(atmosphere);
+saturnGroup.add(atmosphere);
 
-// Phobos
-const { moonGroup: phobosGroup, orbitLine: phobosOrbit } = createMoon(
-  PHOBOS_RADIUS, PHOBOS_ORBIT_RADIUS, [85, 80, 75]
-);
-let phobosAngle = 0;
-phobosGroup.position.set(PHOBOS_ORBIT_RADIUS, 0, 0);
-marsGroup.add(phobosGroup);
-marsGroup.add(phobosOrbit);
+// Titan
+const titanGroup = createTitan();
+let titanAngle = 0;
+titanGroup.position.set(TITAN_ORBIT_RADIUS, 0, 0);
+const titanOrbit = createOrbitLine(TITAN_ORBIT_RADIUS, 0xaa6622);
+saturnGroup.add(titanGroup);
+saturnGroup.add(titanOrbit);
 
-// Deimos
-const { moonGroup: deimosGroup, orbitLine: deimosOrbit } = createMoon(
-  DEIMOS_RADIUS, DEIMOS_ORBIT_RADIUS, [95, 90, 82]
-);
-let deimosAngle = Math.PI; // Start opposite to Phobos
-deimosGroup.position.set(DEIMOS_ORBIT_RADIUS, 0, 0);
-marsGroup.add(deimosGroup);
-marsGroup.add(deimosOrbit);
+// Rhea
+const rheaGroup = createSmallMoon(RHEA_RADIUS, [180, 175, 170]);
+let rheaAngle = Math.PI * 0.5;
+rheaGroup.position.set(RHEA_ORBIT_RADIUS, 0, 0);
+const rheaOrbit = createOrbitLine(RHEA_ORBIT_RADIUS, 0x666655);
+saturnGroup.add(rheaGroup);
+saturnGroup.add(rheaOrbit);
+
+// Enceladus
+const enceladusGroup = createSmallMoon(ENCELADUS_RADIUS, [220, 225, 230]);
+let enceladusAngle = Math.PI;
+enceladusGroup.position.set(ENCELADUS_ORBIT_RADIUS, 0, 0);
+const enceladusOrbit = createOrbitLine(ENCELADUS_ORBIT_RADIUS, 0x556666);
+saturnGroup.add(enceladusGroup);
+saturnGroup.add(enceladusOrbit);
+
+// Dione
+const dioneGroup = createSmallMoon(DIONE_RADIUS, [190, 185, 180]);
+let dioneAngle = Math.PI * 1.5;
+dioneGroup.position.set(DIONE_ORBIT_RADIUS, 0, 0);
+const dioneOrbit = createOrbitLine(DIONE_ORBIT_RADIUS, 0x665555);
+saturnGroup.add(dioneGroup);
+saturnGroup.add(dioneOrbit);
 
 // Starfield layers
 const starLayers = createStarfield();
@@ -656,39 +771,59 @@ function animate() {
 
   const speed = state.rotationSpeed;
 
-  // ── Mars rotation (similar to Earth ~24.6h) ──
-  mars.rotation.y += delta * 0.10 * speed;
+  // ── Saturn rotation (~10.7 hour day, much faster than Earth) ──
+  saturn.rotation.y += delta * 0.25 * speed;
 
-  // ── Dust storm shader time ──
-  if (mars.userData.shader) {
-    mars.userData.shader.uniforms.time.value += delta * speed;
-    mars.userData.shader.uniforms.dustIntensity.value = state.showDustStorms ? 1.0 : 0.0;
+  // ── Gas band shader time ──
+  if (saturn.userData.shader) {
+    saturn.userData.shader.uniforms.time.value += delta * speed;
+    saturn.userData.shader.uniforms.cloudIntensity.value = state.showClouds ? 1.0 : 0.0;
   }
 
-  // ── Phobos orbit (fast, close, prograde) ──
-  phobosGroup.visible = state.showPhobos;
-  phobosOrbit.visible = state.showPhobos;
-  if (state.showPhobos) {
-    phobosAngle += delta * PHOBOS_ORBIT_SPEED * speed;
-    phobosGroup.position.x = Math.cos(phobosAngle) * PHOBOS_ORBIT_RADIUS;
-    phobosGroup.position.z = Math.sin(phobosAngle) * PHOBOS_ORBIT_RADIUS * 0.98;
-    phobosGroup.position.y = Math.sin(phobosAngle * 0.5) * 0.15;
-    // Self rotation
-    phobosGroup.children[0].rotation.y += delta * 0.08;
-    phobosGroup.children[0].rotation.x += delta * 0.03;
+  // ── Rings visibility & subtle shimmer ──
+  rings.visible = state.showRings;
+
+  // ── Titan orbit ──
+  titanGroup.visible = state.showTitan;
+  titanOrbit.visible = state.showTitan;
+  if (state.showTitan) {
+    titanAngle += delta * TITAN_ORBIT_SPEED * speed;
+    titanGroup.position.x = Math.cos(titanAngle) * TITAN_ORBIT_RADIUS;
+    titanGroup.position.z = Math.sin(titanAngle) * TITAN_ORBIT_RADIUS * 0.98;
+    titanGroup.position.y = Math.sin(titanAngle * 0.3) * 0.3;
+    titanGroup.children[0].rotation.y += delta * 0.04;
   }
 
-  // ── Deimos orbit (slower, farther, prograde) ──
-  deimosGroup.visible = state.showDeimos;
-  deimosOrbit.visible = state.showDeimos;
-  if (state.showDeimos) {
-    deimosAngle += delta * DEIMOS_ORBIT_SPEED * speed;
-    deimosGroup.position.x = Math.cos(deimosAngle) * DEIMOS_ORBIT_RADIUS;
-    deimosGroup.position.z = Math.sin(deimosAngle) * DEIMOS_ORBIT_RADIUS * 0.98;
-    deimosGroup.position.y = Math.sin(deimosAngle * 0.3) * 0.1;
-    // Self rotation
-    deimosGroup.children[0].rotation.y += delta * 0.04;
-    deimosGroup.children[0].rotation.x += delta * 0.015;
+  // ── Small moons orbit ──
+  const showSmall = state.showSmallMoons;
+  rheaGroup.visible = showSmall;
+  rheaOrbit.visible = showSmall;
+  enceladusGroup.visible = showSmall;
+  enceladusOrbit.visible = showSmall;
+  dioneGroup.visible = showSmall;
+  dioneOrbit.visible = showSmall;
+
+  if (showSmall) {
+    // Rhea
+    rheaAngle += delta * RHEA_ORBIT_SPEED * speed;
+    rheaGroup.position.x = Math.cos(rheaAngle) * RHEA_ORBIT_RADIUS;
+    rheaGroup.position.z = Math.sin(rheaAngle) * RHEA_ORBIT_RADIUS * 0.98;
+    rheaGroup.position.y = Math.sin(rheaAngle * 0.4) * 0.15;
+    rheaGroup.children[0].rotation.y += delta * 0.06;
+
+    // Enceladus
+    enceladusAngle += delta * ENCELADUS_ORBIT_SPEED * speed;
+    enceladusGroup.position.x = Math.cos(enceladusAngle) * ENCELADUS_ORBIT_RADIUS;
+    enceladusGroup.position.z = Math.sin(enceladusAngle) * ENCELADUS_ORBIT_RADIUS * 0.98;
+    enceladusGroup.position.y = Math.sin(enceladusAngle * 0.5) * 0.1;
+    enceladusGroup.children[0].rotation.y += delta * 0.08;
+
+    // Dione
+    dioneAngle += delta * DIONE_ORBIT_SPEED * speed;
+    dioneGroup.position.x = Math.cos(dioneAngle) * DIONE_ORBIT_RADIUS;
+    dioneGroup.position.z = Math.sin(dioneAngle) * DIONE_ORBIT_RADIUS * 0.98;
+    dioneGroup.position.y = Math.sin(dioneAngle * 0.35) * 0.12;
+    dioneGroup.children[0].rotation.y += delta * 0.07;
   }
 
   // ── Starfield parallax rotation + twinkling ──
@@ -739,59 +874,68 @@ window.addEventListener("resize", onWindowResize);
 //  UI INTERACTIONS
 // ═════════════════════════════════════════════════════════
 
-// ── Mars Info Panel ──
-const marsBtn = document.getElementById("marsBtn");
-const marsPanel = document.getElementById("marsPanel");
+// ── Saturn Info Panel ──
+const saturnBtn = document.getElementById("saturnBtn");
+const saturnPanel = document.getElementById("saturnPanel");
 const closePanel = document.getElementById("closePanel");
 
-marsBtn.addEventListener("click", () => {
-  marsPanel.classList.add("visible");
+saturnBtn.addEventListener("click", () => {
+  saturnPanel.classList.add("visible");
 });
 
 closePanel.addEventListener("click", () => {
-  marsPanel.classList.remove("visible");
+  saturnPanel.classList.remove("visible");
 });
 
-marsPanel.addEventListener("click", (e) => {
-  if (e.target === marsPanel) {
-    marsPanel.classList.remove("visible");
+saturnPanel.addEventListener("click", (e) => {
+  if (e.target === saturnPanel) {
+    saturnPanel.classList.remove("visible");
   }
 });
 
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
-    marsPanel.classList.remove("visible");
+    saturnPanel.classList.remove("visible");
   }
 });
 
 // ── Control Bar Interactions ──
-const togglePhobosBtn = document.getElementById("togglePhobos");
-const toggleDeimosBtn = document.getElementById("toggleDeimos");
-const toggleDustBtn = document.getElementById("toggleDust");
+const toggleTitanBtn = document.getElementById("toggleTitan");
+const toggleRingsBtn = document.getElementById("toggleRings");
+const toggleCloudsBtn = document.getElementById("toggleClouds");
+const toggleMoonsBtn = document.getElementById("toggleMoons");
 const speedSlider = document.getElementById("speedSlider");
 const speedValue = document.getElementById("speedValue");
 
-if (togglePhobosBtn) {
-  togglePhobosBtn.addEventListener("click", () => {
-    state.showPhobos = !state.showPhobos;
-    togglePhobosBtn.classList.toggle("active", state.showPhobos);
-    togglePhobosBtn.textContent = state.showPhobos ? "◉ Phobos" : "○ Phobos";
+if (toggleTitanBtn) {
+  toggleTitanBtn.addEventListener("click", () => {
+    state.showTitan = !state.showTitan;
+    toggleTitanBtn.classList.toggle("active", state.showTitan);
+    toggleTitanBtn.textContent = state.showTitan ? "◉ Titan" : "○ Titan";
   });
 }
 
-if (toggleDeimosBtn) {
-  toggleDeimosBtn.addEventListener("click", () => {
-    state.showDeimos = !state.showDeimos;
-    toggleDeimosBtn.classList.toggle("active", state.showDeimos);
-    toggleDeimosBtn.textContent = state.showDeimos ? "◉ Deimos" : "○ Deimos";
+if (toggleRingsBtn) {
+  toggleRingsBtn.addEventListener("click", () => {
+    state.showRings = !state.showRings;
+    toggleRingsBtn.classList.toggle("active", state.showRings);
+    toggleRingsBtn.textContent = state.showRings ? "◉ Rings" : "○ Rings";
   });
 }
 
-if (toggleDustBtn) {
-  toggleDustBtn.addEventListener("click", () => {
-    state.showDustStorms = !state.showDustStorms;
-    toggleDustBtn.classList.toggle("active", state.showDustStorms);
-    toggleDustBtn.textContent = state.showDustStorms ? "◉ Dust Storms" : "○ Dust Storms";
+if (toggleCloudsBtn) {
+  toggleCloudsBtn.addEventListener("click", () => {
+    state.showClouds = !state.showClouds;
+    toggleCloudsBtn.classList.toggle("active", state.showClouds);
+    toggleCloudsBtn.textContent = state.showClouds ? "◉ Clouds" : "○ Clouds";
+  });
+}
+
+if (toggleMoonsBtn) {
+  toggleMoonsBtn.addEventListener("click", () => {
+    state.showSmallMoons = !state.showSmallMoons;
+    toggleMoonsBtn.classList.toggle("active", state.showSmallMoons);
+    toggleMoonsBtn.textContent = state.showSmallMoons ? "◉ Moons" : "○ Moons";
   });
 }
 
@@ -810,19 +954,19 @@ presetBtns.forEach((btn) => {
     let target;
     switch (preset) {
       case "front":
-        target = new THREE.Vector3(0, 0, 16);
+        target = new THREE.Vector3(0, 5, 40);
         break;
       case "top":
-        target = new THREE.Vector3(0, 20, 0.1);
+        target = new THREE.Vector3(0, 45, 0.1);
         break;
-      case "surface":
-        target = new THREE.Vector3(3, 1, 5);
+      case "rings":
+        target = new THREE.Vector3(25, 2, 20);
         break;
-      case "olympus":
-        target = new THREE.Vector3(-2, 3, 6);
+      case "titan":
+        target = new THREE.Vector3(10, 8, 25);
         break;
       default:
-        target = new THREE.Vector3(0, 5, 16);
+        target = new THREE.Vector3(0, 12, 40);
     }
     animateCameraTo(target);
   });

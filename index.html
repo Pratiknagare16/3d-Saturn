@@ -3,9 +3,9 @@
 
 <head>
   <meta charset="utf-8" />
-  <title>NASA-Grade Mars Visualization | 3D Interactive Red Planet</title>
+  <title>NASA-Grade Saturn Visualization | 3D Interactive Ringed Planet</title>
   <meta name="description"
-    content="Cinematic, NASA-grade 3D Mars visualization with rocky terrain, dust storms, Phobos & Deimos moons, thin atmosphere, and futuristic UI." />
+    content="Cinematic, NASA-grade 3D Saturn visualization with flowing atmospheric bands, massive ring system, Titan & moons, golden atmosphere, and futuristic UI." />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,7 +18,7 @@
       width: 100%; height: 100%; overflow: hidden;
       background: #000;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      color: #f0d0b0;
+      color: #f0e0c0;
     }
 
     #app { width: 100%; height: 100%; }
@@ -28,7 +28,7 @@
     #overlay {
       position: fixed; top: 0; left: 0; width: 100%;
       padding: 18px 28px;
-      color: rgba(240, 210, 180, 0.9);
+      color: rgba(240, 220, 180, 0.9);
       font-size: 12px; font-weight: 300; letter-spacing: 0.03em;
       background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
       pointer-events: none; z-index: 10;
@@ -37,10 +37,10 @@
     #overlay .title {
       font-family: 'Outfit', sans-serif;
       font-size: 16px; font-weight: 600;
-      color: #ff6b3d;
+      color: #f0c040;
       letter-spacing: 0.08em; text-transform: uppercase;
       margin-bottom: 3px;
-      text-shadow: 0 0 20px rgba(255,107,61,0.3);
+      text-shadow: 0 0 20px rgba(240,192,64,0.3);
     }
 
     #overlay .subtitle { opacity: 0.6; font-size: 11px; }
@@ -50,7 +50,7 @@
       content: '';
       position: absolute; top: 0; left: 0;
       width: 100%; height: 2px;
-      background: linear-gradient(90deg, transparent 0%, rgba(255,107,61,0.5) 50%, transparent 100%);
+      background: linear-gradient(90deg, transparent 0%, rgba(240,192,64,0.5) 50%, transparent 100%);
       animation: scanLine 4s ease-in-out infinite;
     }
 
@@ -65,7 +65,7 @@
       position: fixed; bottom: 0; left: 0; width: 100%;
       padding: 12px 28px;
       display: flex; justify-content: space-between; align-items: center;
-      color: rgba(210, 160, 120, 0.5);
+      color: rgba(210, 190, 140, 0.5);
       font-size: 11px; font-weight: 300;
       background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 100%);
       pointer-events: none; z-index: 10;
@@ -73,7 +73,7 @@
 
     #utc-clock {
       font-variant-numeric: tabular-nums;
-      color: rgba(255,107,61,0.6);
+      color: rgba(240,192,64,0.6);
       font-weight: 400;
     }
 
@@ -83,14 +83,14 @@
       transform: translateX(-50%);
       display: flex; align-items: center; gap: 8px;
       padding: 8px 16px;
-      background: rgba(30, 12, 6, 0.65);
-      border: 1px solid rgba(180, 80, 30, 0.25);
+      background: rgba(20, 16, 6, 0.65);
+      border: 1px solid rgba(200, 170, 60, 0.25);
       border-radius: 14px;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       z-index: 15;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.5), 0 0 40px rgba(180,80,30,0.08),
-                  inset 0 1px 0 rgba(200,120,60,0.06);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.5), 0 0 40px rgba(200,170,60,0.08),
+                  inset 0 1px 0 rgba(220,190,80,0.06);
       animation: controlSlideIn 0.8s cubic-bezier(0.19,1,0.22,1) both;
       animation-delay: 0.5s;
     }
@@ -102,9 +102,9 @@
 
     .ctrl-btn {
       padding: 6px 14px;
-      background: rgba(90, 40, 15, 0.4);
-      border: 1px solid rgba(200, 90, 40, 0.25);
-      color: rgba(220, 170, 130, 0.7);
+      background: rgba(80, 65, 20, 0.4);
+      border: 1px solid rgba(200, 170, 60, 0.25);
+      color: rgba(220, 200, 140, 0.7);
       border-radius: 8px;
       font-family: 'Inter', sans-serif;
       font-size: 11px; font-weight: 500;
@@ -115,26 +115,26 @@
     }
 
     .ctrl-btn:hover {
-      background: rgba(120, 55, 20, 0.6);
-      border-color: rgba(255, 130, 60, 0.5);
-      color: #ffe0c8;
-      box-shadow: 0 0 12px rgba(255,100,40,0.15);
+      background: rgba(120, 100, 30, 0.6);
+      border-color: rgba(240, 200, 80, 0.5);
+      color: #fff0c8;
+      box-shadow: 0 0 12px rgba(240,192,64,0.15);
     }
 
     .ctrl-btn.active {
-      background: rgba(120, 50, 20, 0.5);
-      border-color: rgba(255, 120, 50, 0.5);
-      color: #ff9060;
+      background: rgba(120, 100, 30, 0.5);
+      border-color: rgba(240, 192, 64, 0.5);
+      color: #f0c040;
     }
 
     .ctrl-divider {
       width: 1px; height: 20px;
-      background: rgba(180, 80, 30, 0.2);
+      background: rgba(200, 170, 60, 0.2);
     }
 
     .ctrl-label {
       font-size: 10px;
-      color: rgba(200, 150, 100, 0.45);
+      color: rgba(200, 180, 120, 0.45);
       text-transform: uppercase;
       letter-spacing: 0.08em;
       font-weight: 500;
@@ -148,7 +148,7 @@
     #speedSlider {
       -webkit-appearance: none;
       width: 70px; height: 3px;
-      background: rgba(180, 80, 30, 0.25);
+      background: rgba(200, 170, 60, 0.25);
       border-radius: 3px;
       outline: none;
       cursor: pointer;
@@ -158,9 +158,9 @@
       -webkit-appearance: none;
       width: 12px; height: 12px;
       border-radius: 50%;
-      background: #ff6b3d;
-      border: 2px solid rgba(20, 8, 4, 0.8);
-      box-shadow: 0 0 8px rgba(255, 107, 61, 0.4);
+      background: #f0c040;
+      border: 2px solid rgba(20, 16, 6, 0.8);
+      box-shadow: 0 0 8px rgba(240, 192, 64, 0.4);
       cursor: pointer;
       transition: transform 0.15s ease;
     }
@@ -172,19 +172,19 @@
     #speedValue {
       font-variant-numeric: tabular-nums;
       font-size: 11px;
-      color: #ff6b3d;
+      color: #f0c040;
       font-weight: 500;
       min-width: 28px;
       text-align: center;
     }
 
-    /* ═══ MARS INFO BUTTON ════════════════════════════════ */
-    #marsBtn {
+    /* ═══ SATURN INFO BUTTON ════════════════════════════════ */
+    #saturnBtn {
       position: fixed; top: 20px; right: 20px; z-index: 20;
       padding: 10px 20px;
-      background: rgba(50, 18, 8, 0.55);
-      border: 1px solid rgba(200, 90, 40, 0.4);
-      color: #f0d0b0;
+      background: rgba(40, 32, 10, 0.55);
+      border: 1px solid rgba(200, 170, 60, 0.4);
+      color: #f0e0c0;
       border-radius: 10px;
       cursor: pointer;
       backdrop-filter: blur(12px);
@@ -193,8 +193,8 @@
       font-size: 13px; font-weight: 500;
       letter-spacing: 0.04em;
       transition: all 0.3s ease;
-      box-shadow: 0 0 12px rgba(200,80,30,0.12),
-                  inset 0 0 8px rgba(200,80,30,0.04);
+      box-shadow: 0 0 12px rgba(200,170,60,0.12),
+                  inset 0 0 8px rgba(200,170,60,0.04);
       animation: btnFadeIn 0.6s ease both;
       animation-delay: 0.3s;
     }
@@ -204,26 +204,26 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    #marsBtn:hover {
-      background: rgba(70, 28, 12, 0.7);
-      border-color: rgba(255, 130, 60, 0.7);
-      color: #ffe8d8;
-      box-shadow: 0 0 24px rgba(255,100,40,0.3),
-                  0 0 60px rgba(200,80,30,0.08),
-                  inset 0 0 12px rgba(200,80,30,0.08);
+    #saturnBtn:hover {
+      background: rgba(60, 50, 16, 0.7);
+      border-color: rgba(240, 200, 80, 0.7);
+      color: #fff8e0;
+      box-shadow: 0 0 24px rgba(240,192,64,0.3),
+                  0 0 60px rgba(200,170,60,0.08),
+                  inset 0 0 12px rgba(200,170,60,0.08);
       transform: translateY(-1px);
     }
 
-    #marsBtn:active { transform: translateY(0); }
+    #saturnBtn:active { transform: translateY(0); }
 
     /* ── Pulsing indicator on button ─────────────────── */
-    #marsBtn::before {
+    #saturnBtn::before {
       content: '';
       position: absolute; top: 12px; left: 12px;
       width: 6px; height: 6px;
       border-radius: 50%;
-      background: #ff6b3d;
-      box-shadow: 0 0 6px #ff6b3d;
+      background: #f0c040;
+      box-shadow: 0 0 6px #f0c040;
       animation: pulse 2s ease-in-out infinite;
     }
 
@@ -232,11 +232,11 @@
       50% { opacity: 1; transform: scale(1.3); }
     }
 
-    /* ═══ MARS INFO PANEL OVERLAY ═════════════════════════ */
-    #marsPanel {
+    /* ═══ SATURN INFO PANEL OVERLAY ═════════════════════════ */
+    #saturnPanel {
       position: fixed; top: 0; left: 0;
       width: 100%; height: 100%;
-      background: rgba(15, 2, 0, 0.55);
+      background: rgba(10, 8, 2, 0.55);
       display: flex; justify-content: center; align-items: center;
       z-index: 30;
       opacity: 0; visibility: hidden;
@@ -245,20 +245,20 @@
       -webkit-backdrop-filter: blur(6px);
     }
 
-    #marsPanel.visible { opacity: 1; visibility: visible; }
+    #saturnPanel.visible { opacity: 1; visibility: visible; }
 
     /* ═══ GLASS PANEL CARD ═══════════════════════════════ */
     .panel {
-      background: rgba(38, 14, 6, 0.85);
+      background: rgba(30, 26, 10, 0.85);
       padding: 28px 28px 24px;
       border-radius: 18px;
       width: 380px; max-height: 82vh;
       overflow-y: auto;
-      color: #e8c8a8;
-      border: 1px solid rgba(200, 90, 40, 0.2);
-      box-shadow: 0 0 40px rgba(200,80,30,0.15),
+      color: #e8d8b0;
+      border: 1px solid rgba(200, 170, 60, 0.2);
+      box-shadow: 0 0 40px rgba(200,170,60,0.15),
                   0 12px 40px rgba(0,0,0,0.5),
-                  inset 0 1px 0 rgba(220,130,70,0.06);
+                  inset 0 1px 0 rgba(220,190,80,0.06);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
       transform: scale(0.92) translateY(16px);
@@ -266,7 +266,7 @@
       position: relative;
     }
 
-    #marsPanel.visible .panel {
+    #saturnPanel.visible .panel {
       transform: scale(1) translateY(0);
     }
 
@@ -274,40 +274,40 @@
     .panel::-webkit-scrollbar { width: 3px; }
     .panel::-webkit-scrollbar-track { background: transparent; }
     .panel::-webkit-scrollbar-thumb {
-      background: rgba(200, 90, 40, 0.2);
+      background: rgba(200, 170, 60, 0.2);
       border-radius: 3px;
     }
 
     /* ═══ PANEL TABS ═════════════════════════════════════ */
     .panel-tabs {
       display: flex; gap: 0; margin-bottom: 18px;
-      border-bottom: 1px solid rgba(200, 90, 40, 0.12);
+      border-bottom: 1px solid rgba(200, 170, 60, 0.12);
     }
 
     .panel-tab {
       padding: 8px 16px;
       font-size: 11px; font-weight: 500;
       text-transform: uppercase; letter-spacing: 0.06em;
-      color: rgba(200, 150, 100, 0.45);
+      color: rgba(200, 180, 120, 0.45);
       cursor: pointer; border: none; background: none;
       font-family: 'Inter', sans-serif;
       transition: all 0.25s ease;
       position: relative;
     }
 
-    .panel-tab:hover { color: rgba(220, 170, 130, 0.7); }
+    .panel-tab:hover { color: rgba(220, 200, 140, 0.7); }
 
     .panel-tab.active {
-      color: #ff6b3d;
+      color: #f0c040;
     }
 
     .panel-tab.active::after {
       content: '';
       position: absolute; bottom: -1px; left: 16px; right: 16px;
       height: 2px;
-      background: #ff6b3d;
+      background: #f0c040;
       border-radius: 2px 2px 0 0;
-      box-shadow: 0 0 8px rgba(255,107,61,0.4);
+      box-shadow: 0 0 8px rgba(240,192,64,0.4);
     }
 
     /* ═══ TAB CONTENT ════════════════════════════════════ */
@@ -323,15 +323,15 @@
     .panel h2 {
       font-family: 'Outfit', sans-serif;
       font-size: 24px; font-weight: 600;
-      color: #ff6b3d;
+      color: #f0c040;
       letter-spacing: 0.06em; text-transform: uppercase;
       margin-bottom: 4px;
-      text-shadow: 0 0 25px rgba(255,107,61,0.25);
+      text-shadow: 0 0 25px rgba(240,192,64,0.25);
     }
 
     .panel .panel-subtitle {
       font-size: 11px;
-      color: rgba(200, 150, 100, 0.4);
+      color: rgba(200, 180, 120, 0.4);
       letter-spacing: 0.06em; text-transform: uppercase;
       margin-bottom: 16px; font-weight: 400;
     }
@@ -340,7 +340,7 @@
     #closePanel {
       position: absolute; top: 14px; right: 16px;
       cursor: pointer; font-size: 16px;
-      color: rgba(200, 150, 100, 0.35);
+      color: rgba(200, 180, 120, 0.35);
       transition: all 0.25s ease;
       width: 28px; height: 28px;
       display: flex; align-items: center; justify-content: center;
@@ -357,11 +357,11 @@
     /* ═══ SECTION LABELS ═════════════════════════════════ */
     .panel .section-label {
       font-size: 9px; font-weight: 600;
-      color: rgba(255, 120, 50, 0.5);
+      color: rgba(240, 192, 64, 0.5);
       letter-spacing: 0.12em; text-transform: uppercase;
       margin: 16px 0 8px;
       padding-bottom: 5px;
-      border-bottom: 1px solid rgba(200, 90, 40, 0.08);
+      border-bottom: 1px solid rgba(200, 170, 60, 0.08);
     }
 
     .panel .section-label:first-of-type { margin-top: 0; }
@@ -376,16 +376,16 @@
     }
 
     .panel .data-row:hover {
-      background: rgba(160, 60, 20, 0.08);
+      background: rgba(160, 140, 40, 0.08);
     }
 
     .panel .data-row .label {
-      color: rgba(200, 160, 120, 0.5);
+      color: rgba(200, 185, 140, 0.5);
       font-weight: 400; font-size: 11.5px;
     }
 
     .panel .data-row .value {
-      color: #f0d8c0;
+      color: #f0e0c0;
       font-weight: 500; text-align: right;
       font-variant-numeric: tabular-nums;
     }
@@ -397,16 +397,16 @@
 
     .panel .tag {
       padding: 3px 10px;
-      background: rgba(200, 80, 30, 0.08);
-      border: 1px solid rgba(200, 90, 40, 0.15);
+      background: rgba(200, 170, 60, 0.08);
+      border: 1px solid rgba(200, 170, 60, 0.15);
       border-radius: 20px;
-      font-size: 10.5px; color: #d09060; font-weight: 400;
+      font-size: 10.5px; color: #d0b060; font-weight: 400;
     }
 
     /* ═══ PANEL DESCRIPTION ══════════════════════════════ */
     .panel-desc {
       font-size: 12px;
-      color: rgba(220, 180, 150, 0.6);
+      color: rgba(220, 200, 160, 0.6);
       line-height: 1.65;
       margin-bottom: 14px;
     }
@@ -414,9 +414,9 @@
     /* ═══ PANEL FOOTER ═══════════════════════════════════ */
     .panel .panel-footer {
       margin-top: 16px; padding-top: 10px;
-      border-top: 1px solid rgba(200, 90, 40, 0.08);
+      border-top: 1px solid rgba(200, 170, 60, 0.08);
       font-size: 9px;
-      color: rgba(180, 130, 90, 0.3);
+      color: rgba(180, 160, 100, 0.3);
       text-align: center; letter-spacing: 0.04em;
     }
 
@@ -437,14 +437,14 @@
     .status-item {
       display: flex; align-items: center; gap: 8px;
       font-size: 10px; letter-spacing: 0.04em;
-      color: rgba(200, 150, 100, 0.4);
+      color: rgba(200, 180, 120, 0.4);
     }
 
     .status-dot {
       width: 4px; height: 4px;
       border-radius: 50%;
-      background: #cc4422;
-      box-shadow: 0 0 6px rgba(204, 68, 34, 0.5);
+      background: #c0a020;
+      box-shadow: 0 0 6px rgba(192, 160, 32, 0.5);
       animation: dotPulse 3s ease-in-out infinite;
     }
 
@@ -463,9 +463,9 @@
 
     .preset-btn {
       padding: 5px 10px;
-      background: rgba(60, 22, 10, 0.35);
-      border: 1px solid rgba(180, 80, 30, 0.15);
-      color: rgba(200, 150, 100, 0.55);
+      background: rgba(50, 42, 14, 0.35);
+      border: 1px solid rgba(200, 170, 60, 0.15);
+      color: rgba(200, 180, 120, 0.55);
       border-radius: 6px;
       font-family: 'Inter', sans-serif;
       font-size: 10px; font-weight: 500;
@@ -475,9 +475,9 @@
     }
 
     .preset-btn:hover {
-      background: rgba(100, 40, 15, 0.5);
-      border-color: rgba(220, 100, 40, 0.4);
-      color: #e0b090;
+      background: rgba(100, 85, 25, 0.5);
+      border-color: rgba(220, 190, 60, 0.4);
+      color: #e0d090;
     }
 
     /* ═══ RESPONSIVE ═════════════════════════════════════ */
@@ -495,21 +495,21 @@
 
   <!-- ═══ TOP OVERLAY ═══════════════════════════════════ -->
   <div id="overlay">
-    <div class="title">🔴 Mars Visualization</div>
+    <div class="title">🪐 Saturn Visualization</div>
     <div class="subtitle">NASA-Grade 3D · Orbit with mouse · Scroll to zoom · Interactive controls below</div>
   </div>
 
   <!-- ═══ MISSION STATUS READOUT ════════════════════════ -->
   <div id="missionStatus">
     <div class="status-item"><span class="status-dot green"></span>TELEMETRY ACTIVE</div>
-    <div class="status-item"><span class="status-dot"></span>DISTANCE 227M KM</div>
-    <div class="status-item"><span class="status-dot amber"></span>SIGNAL DELAY 12M 30S</div>
+    <div class="status-item"><span class="status-dot"></span>DISTANCE 1.43B KM</div>
+    <div class="status-item"><span class="status-dot amber"></span>SIGNAL DELAY ~80 MIN</div>
     <div class="status-item"><span class="status-dot green"></span>RENDERING LIVE</div>
   </div>
 
   <!-- ═══ BOTTOM INFO BAR ══════════════════════════════ -->
   <div id="info-bar">
-    <span>Axial tilt 25.19° · Rotation period ~24.6 hours · The Red Planet</span>
+    <span>Axial tilt 26.7° · Rotation period ~10.7 hours · The Ringed Planet</span>
     <span id="utc-clock"></span>
   </div>
 
@@ -519,13 +519,14 @@
     <div class="preset-group">
       <button class="preset-btn" data-preset="front">Front</button>
       <button class="preset-btn" data-preset="top">Top</button>
-      <button class="preset-btn" data-preset="surface">Surface</button>
-      <button class="preset-btn" data-preset="olympus">Olympus</button>
+      <button class="preset-btn" data-preset="rings">Rings</button>
+      <button class="preset-btn" data-preset="titan">Titan</button>
     </div>
     <div class="ctrl-divider"></div>
-    <button id="togglePhobos" class="ctrl-btn active">◉ Phobos</button>
-    <button id="toggleDeimos" class="ctrl-btn active">◉ Deimos</button>
-    <button id="toggleDust" class="ctrl-btn active">◉ Dust Storms</button>
+    <button id="toggleTitan" class="ctrl-btn active">◉ Titan</button>
+    <button id="toggleRings" class="ctrl-btn active">◉ Rings</button>
+    <button id="toggleClouds" class="ctrl-btn active">◉ Clouds</button>
+    <button id="toggleMoons" class="ctrl-btn active">◉ Moons</button>
     <div class="ctrl-divider"></div>
     <div class="speed-group">
       <span class="ctrl-label">Speed</span>
@@ -534,19 +535,20 @@
     </div>
   </div>
 
-  <!-- ═══ MARS INFO BUTTON ══════════════════════════════ -->
-  <button id="marsBtn">  Mars Info</button>
+  <!-- ═══ SATURN INFO BUTTON ══════════════════════════════ -->
+  <button id="saturnBtn">  Saturn Info</button>
 
-  <!-- ═══ MARS INFO PANEL ═══════════════════════════════ -->
-  <div id="marsPanel">
+  <!-- ═══ SATURN INFO PANEL ═══════════════════════════════ -->
+  <div id="saturnPanel">
     <div class="panel">
       <button id="closePanel">✕</button>
-      <h2>Mars</h2>
-      <div class="panel-subtitle">Terrestrial Planet · 4th Planet from the Sun</div>
+      <h2>Saturn</h2>
+      <div class="panel-subtitle">Gas Giant · 6th Planet from the Sun</div>
 
       <!-- Tabs -->
       <div class="panel-tabs">
         <button class="panel-tab active" data-tab="overview">Overview</button>
+        <button class="panel-tab" data-tab="rings">Rings</button>
         <button class="panel-tab" data-tab="moons">Moons</button>
         <button class="panel-tab" data-tab="exploration">Exploration</button>
       </div>
@@ -554,85 +556,103 @@
       <!-- ── Overview Tab ──────────────────────────────── -->
       <div id="tab-overview" class="tab-content active">
         <p class="panel-desc">
-          Mars, the Red Planet, is the fourth planet from the Sun and the second-smallest in the Solar System. Its reddish appearance is caused by iron oxide (rust) on its surface. Mars hosts the tallest volcano — Olympus Mons — and the deepest canyon — Valles Marineris — in the solar system.
+          Saturn is the sixth planet from the Sun and the second-largest in the Solar System. Known for its stunning ring system, Saturn is a gas giant composed mostly of hydrogen and helium. Its low density means it could theoretically float in water. Saturn's rapid rotation causes it to bulge at the equator, giving it an oblate shape.
         </p>
 
         <div class="section-label">Physical Properties</div>
-        <div class="data-row"><span class="label">Diameter</span><span class="value">6,779 km</span></div>
-        <div class="data-row"><span class="label">Mass</span><span class="value">6.42 × 10²³ kg</span></div>
-        <div class="data-row"><span class="label">Volume</span><span class="value">1.63 × 10¹¹ km³</span></div>
-        <div class="data-row"><span class="label">Gravity</span><span class="value">3.71 m/s²</span></div>
+        <div class="data-row"><span class="label">Diameter</span><span class="value">120,536 km</span></div>
+        <div class="data-row"><span class="label">Mass</span><span class="value">5.68 × 10²⁶ kg</span></div>
+        <div class="data-row"><span class="label">Volume</span><span class="value">8.27 × 10¹⁴ km³</span></div>
+        <div class="data-row"><span class="label">Gravity</span><span class="value">10.44 m/s²</span></div>
+        <div class="data-row"><span class="label">Density</span><span class="value">0.687 g/cm³</span></div>
 
         <div class="section-label">Orbital Data</div>
-        <div class="data-row"><span class="label">Distance from Sun</span><span class="value">227 million km</span></div>
-        <div class="data-row"><span class="label">Orbital Period</span><span class="value">687 days</span></div>
-        <div class="data-row"><span class="label">Rotation Period</span><span class="value">~24.6 hours</span></div>
-        <div class="data-row"><span class="label">Axial Tilt</span><span class="value">25.19°</span></div>
+        <div class="data-row"><span class="label">Distance from Sun</span><span class="value">1.43 billion km</span></div>
+        <div class="data-row"><span class="label">Orbital Period</span><span class="value">29.4 Earth years</span></div>
+        <div class="data-row"><span class="label">Day Length</span><span class="value">10.7 hours</span></div>
+        <div class="data-row"><span class="label">Axial Tilt</span><span class="value">26.73°</span></div>
 
         <div class="section-label">Atmosphere</div>
         <div class="tag-list">
-          <span class="tag">CO₂ 95.3%</span>
-          <span class="tag">Nitrogen 2.7%</span>
-          <span class="tag">Argon 1.6%</span>
+          <span class="tag">Hydrogen 96%</span>
+          <span class="tag">Helium 3%</span>
+          <span class="tag">Methane 0.4%</span>
         </div>
 
         <div class="section-label">Environment</div>
-        <div class="data-row"><span class="label">Temperature</span><span class="value">−60 °C avg</span></div>
-        <div class="data-row"><span class="label">Surface Pressure</span><span class="value">0.636 kPa</span></div>
+        <div class="data-row"><span class="label">Temperature</span><span class="value">−178 °C</span></div>
+        <div class="data-row"><span class="label">Wind Speeds</span><span class="value">up to 1,800 km/h</span></div>
+        <div class="data-row"><span class="label">Magnetic Field</span><span class="value">578× Earth</span></div>
+      </div>
 
-        <div class="section-label">Surface Features</div>
-        <div class="data-row"><span class="label">Olympus Mons</span><span class="value">21.9 km high</span></div>
-        <div class="data-row"><span class="label">Valles Marineris</span><span class="value">4,000 km long</span></div>
-        <div class="data-row"><span class="label">Hellas Basin</span><span class="value">2,300 km wide</span></div>
-        <div class="data-row"><span class="label">Polar Ice Caps</span><span class="value">CO₂ & H₂O ice</span></div>
+      <!-- ── Rings Tab ─────────────────────────────────── -->
+      <div id="tab-rings" class="tab-content">
+        <p class="panel-desc">
+          Saturn's ring system is the most extensive and visible in the Solar System, spanning up to 282,000 km from the planet. They are composed primarily of water ice particles ranging from tiny grains to house-sized chunks, with some rocky debris and dust.
+        </p>
+
+        <div class="section-label">Main Rings</div>
+        <div class="data-row"><span class="label">D Ring</span><span class="value">Faintest inner ring</span></div>
+        <div class="data-row"><span class="label">C Ring</span><span class="value">~17,500 km wide</span></div>
+        <div class="data-row"><span class="label">B Ring</span><span class="value">Brightest, ~25,500 km</span></div>
+        <div class="data-row"><span class="label">Cassini Division</span><span class="value">4,800 km gap</span></div>
+        <div class="data-row"><span class="label">A Ring</span><span class="value">~14,600 km wide</span></div>
+        <div class="data-row"><span class="label">F Ring</span><span class="value">Narrow outer ring</span></div>
+
+        <div class="section-label">Ring Properties</div>
+        <div class="data-row"><span class="label">Total Span</span><span class="value">~282,000 km</span></div>
+        <div class="data-row"><span class="label">Thickness</span><span class="value">~10 m to 1 km</span></div>
+        <div class="data-row"><span class="label">Composition</span><span class="value">~99.9% water ice</span></div>
+        <div class="data-row"><span class="label">Estimated Age</span><span class="value">~100 million years</span></div>
       </div>
 
       <!-- ── Moons Tab ─────────────────────────────────── -->
       <div id="tab-moons" class="tab-content">
         <p class="panel-desc">
-          Mars has two small, irregularly shaped moons — Phobos and Deimos — likely captured asteroids. Phobos orbits so close that it will eventually be torn apart by tidal forces, forming a temporary ring around Mars.
+          Saturn has 146 confirmed moons, the most of any planet in the Solar System. Titan, its largest, is bigger than Mercury and has a thick nitrogen atmosphere. Enceladus is known for its icy geysers potentially harboring conditions for life.
         </p>
 
-        <div class="section-label">Phobos — Larger Moon</div>
-        <div class="data-row"><span class="label">Diameter</span><span class="value">22.4 km</span></div>
-        <div class="data-row"><span class="label">Orbit Radius</span><span class="value">9,376 km</span></div>
-        <div class="data-row"><span class="label">Orbital Period</span><span class="value">7.66 hours</span></div>
-        <div class="data-row"><span class="label">Surface</span><span class="value">Heavily cratered</span></div>
-        <div class="data-row"><span class="label">Notable Feature</span><span class="value">Stickney Crater</span></div>
+        <div class="section-label">Titan — Largest Moon</div>
+        <div class="data-row"><span class="label">Diameter</span><span class="value">5,150 km</span></div>
+        <div class="data-row"><span class="label">Orbit Radius</span><span class="value">1,221,870 km</span></div>
+        <div class="data-row"><span class="label">Orbital Period</span><span class="value">15.9 days</span></div>
+        <div class="data-row"><span class="label">Atmosphere</span><span class="value">Dense N₂ + CH₄</span></div>
+        <div class="data-row"><span class="label">Surface</span><span class="value">Methane lakes & dunes</span></div>
 
-        <div class="section-label">Deimos — Smaller Moon</div>
-        <div class="data-row"><span class="label">Diameter</span><span class="value">12.4 km</span></div>
-        <div class="data-row"><span class="label">Orbit Radius</span><span class="value">23,460 km</span></div>
-        <div class="data-row"><span class="label">Orbital Period</span><span class="value">30.3 hours</span></div>
-        <div class="data-row"><span class="label">Surface</span><span class="value">Smoother, dusty</span></div>
-        <div class="data-row"><span class="label">Shape</span><span class="value">Irregular, potato-like</span></div>
+        <div class="section-label">Enceladus — Icy Moon</div>
+        <div class="data-row"><span class="label">Diameter</span><span class="value">504 km</span></div>
+        <div class="data-row"><span class="label">Notable Feature</span><span class="value">South pole geysers</span></div>
+        <div class="data-row"><span class="label">Subsurface</span><span class="value">Global liquid ocean</span></div>
+
+        <div class="section-label">Rhea & Dione</div>
+        <div class="data-row"><span class="label">Rhea Diameter</span><span class="value">1,527 km</span></div>
+        <div class="data-row"><span class="label">Dione Diameter</span><span class="value">1,123 km</span></div>
+        <div class="data-row"><span class="label">Composition</span><span class="value">Ice & rock</span></div>
       </div>
 
       <!-- ── Exploration Tab ──────────────────────────── -->
       <div id="tab-exploration" class="tab-content">
         <p class="panel-desc">
-          Mars is the most explored planet after Earth. Multiple rovers and orbiters have studied its surface, atmosphere, and potential for past life. The ultimate goal is human exploration in the 2030s–2040s.
+          Saturn has been visited by four spacecraft. The Cassini-Huygens mission (1997–2017) spent 13 years orbiting Saturn, providing unprecedented views of its rings, moons, and atmosphere. Huygens landed on Titan — the most distant landing ever achieved.
         </p>
 
-        <div class="section-label">Active Rovers</div>
-        <div class="data-row"><span class="label">Perseverance</span><span class="value">Since Feb 2021</span></div>
-        <div class="data-row"><span class="label">Curiosity</span><span class="value">Since Aug 2012</span></div>
-        <div class="data-row"><span class="label">Ingenuity</span><span class="value">First Mars helicopter</span></div>
+        <div class="section-label">Major Missions</div>
+        <div class="data-row"><span class="label">Pioneer 11</span><span class="value">1979 (first flyby)</span></div>
+        <div class="data-row"><span class="label">Voyager 1</span><span class="value">1980 (flyby)</span></div>
+        <div class="data-row"><span class="label">Voyager 2</span><span class="value">1981 (flyby)</span></div>
+        <div class="data-row"><span class="label">Cassini-Huygens</span><span class="value">2004–2017 (orbiter)</span></div>
 
-        <div class="section-label">Notable Past Missions</div>
-        <div class="data-row"><span class="label">Viking 1 & 2</span><span class="value">1976 (first landers)</span></div>
-        <div class="data-row"><span class="label">Spirit & Opportunity</span><span class="value">2004–2019</span></div>
-        <div class="data-row"><span class="label">InSight</span><span class="value">2018–2022</span></div>
-        <div class="data-row"><span class="label">Phoenix</span><span class="value">2008 (polar)</span></div>
+        <div class="section-label">Cassini Highlights</div>
+        <div class="data-row"><span class="label">Orbits of Saturn</span><span class="value">294 orbits</span></div>
+        <div class="data-row"><span class="label">Titan Flybys</span><span class="value">127 close</span></div>
+        <div class="data-row"><span class="label">Images Sent</span><span class="value">453,048</span></div>
+        <div class="data-row"><span class="label">Grand Finale</span><span class="value">Sep 15, 2017</span></div>
 
-        <div class="section-label">Active Orbiters</div>
-        <div class="data-row"><span class="label">Mars Reconnaissance</span><span class="value">NASA (2006–)</span></div>
-        <div class="data-row"><span class="label">MAVEN</span><span class="value">NASA (2014–)</span></div>
-        <div class="data-row"><span class="label">Mars Express</span><span class="value">ESA (2003–)</span></div>
-        <div class="data-row"><span class="label">Tianwen-1</span><span class="value">CNSA (2021–)</span></div>
+        <div class="section-label">Future Missions</div>
+        <div class="data-row"><span class="label">Dragonfly</span><span class="value">Titan rotorcraft ~2034</span></div>
       </div>
 
-      <div class="panel-footer">Data: NASA Planetary Fact Sheet · JPL Mars Exploration Program</div>
+      <div class="panel-footer">Data: NASA Planetary Fact Sheet · JPL Solar System Exploration · Cassini Mission</div>
     </div>
   </div>
 
